@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Apartment Form</title>
+</head>
+<body>
+    <h1>Apartment Form</h1>
+    <form th:action="@{/apartments}" th:object="${apartment}" method="post">
+        <input type="hidden" th:field="*{id}" />
+        <label>Building ID:</label>
+        <input type="number" th:field="*{buildingId}" />
+        <label>Number:</label>
+        <input type="number" th:field="*{number}" />
+        <label>Area:</label>
+        <input type="number" step="0.01" th:field="*{area}" />
+        <label>Floor:</label>
+        <input type="number" th:field="*{floor}" />
+        <label>Owner Name:</label>
+        <input type="text" th:field="*{ownerName}" />
+        <label>Has Pet:</label>
+        <input type="checkbox" th:field="*{hasPet}" />
+        <button type="submit">Save</button>
+    </form>
+</body>
+</html>

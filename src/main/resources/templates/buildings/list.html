@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Buildings</title>
+</head>
+<body>
+    <h1>Buildings</h1>
+    <a href="/buildings/new">Create New Building</a>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Address</th>
+                <th>Floors</th>
+                <th>Total Apartments</th>
+                <th>Area</th>
+                <th>Common Area</th>
+                <th>Employee ID</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="building : ${buildings}">
+                <td th:text="${building.id}"></td>
+                <td th:text="${building.address}"></td>
+                <td th:text="${building.floors}"></td>
+                <td th:text="${building.totalApartments}"></td>
+                <td th:text="${building.area}"></td>
+                <td th:text="${building.commonArea}"></td>
+                <td th:text="${building.employeeId}"></td>
+                <td>
+                    <a th:href="@{/buildings/edit/{id}(id=${building.id})}">Edit</a>
+                    <a th:href="@{/buildings/delete/{id}(id=${building.id})}">Delete</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::body}, 'buildings')}">
+<body>
+    <section>
+        <div class="row d-flex justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 th:if="${building.id == 0}">Add New Building</h4>
+                        <h4 th:unless="${building.id == 0}">Edit Building</h4>
+                    </div>
+                    <div class="card-body">
+                        <form action="/buildings" method="post">
+                            <input type="hidden" name="id" th:value="${building.id}" />
+
+                            <div class="form-outline mb-4" data-mdb-input-init>
+                                <input type="text" id="address" name="address" class="form-control" th:value="${building.address}" required />
+                                <label class="form-label" for="address">Address</label>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-outline" data-mdb-input-init>
+                                        <input type="number" id="floors" name="floors" class="form-control" th:value="${building.floors}" required />
+                                        <label class="form-label" for="floors">Floors</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-outline" data-mdb-input-init>
+                                        <input type="number" id="totalApartments" name="totalApartments" class="form-control" th:value="${building.totalApartments}" required />
+                                        <label class="form-label" for="totalApartments">Total Apartments</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Note: Employee assignment is handled automatically in the service -->
+
+                            <hr class="my-4" />
+                            <h5>Fee Structure</h5>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-4">
+                                    <div class="form-outline" data-mdb-input-init>
+                                        <input type="number" step="0.01" id="feePerSqm" name="feePerSqm" class="form-control" th:value="${building.feePerSqm}" required />
+                                        <label class="form-label" for="feePerSqm">Fee per Sqm</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div class="form-outline" data-mdb-input-init>
+                                        <input type="number" step="0.01" id="feePerElevatorUser" name="feePerElevatorUser" class="form-control" th:value="${building.feePerElevatorUser}" required />
+                                        <label class="form-label" for="feePerElevatorUser">Elevator Fee</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <div class="form-outline" data-mdb-input-init>
+                                        <input type="number" step="0.01" id="feePerPet" name="feePerPet" class="form-control" th:value="${building.feePerPet}" required />
+                                        <label class="form-label" for="feePerPet">Pet Fee</label>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <button type="submit" class="btn btn-primary btn-block mb-4">Save Building</button>
+                            <a href="/dashboard" class="btn btn-outline-secondary btn-block mb-4">Cancel</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

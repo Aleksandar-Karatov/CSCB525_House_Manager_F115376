@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::body}, 'employees')}">
+<body>
+    <section>
+        <div class="row d-flex justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 th:if="${employee.id == 0}">Add New Employee</h4>
+                        <h4 th:unless="${employee.id == 0}">Edit Employee</h4>
+                    </div>
+                    <div class="card-body">
+                        <form action="/employees" method="post">
+                            <input type="hidden" name="id" th:value="${employee.id}" />
+
+                            <!-- Name input -->
+                            <div class="form-outline mb-4" data-mdb-input-init>
+                                <input type="text" id="name" name="name" class="form-control" th:value="${employee.name}" required />
+                                <label class="form-label" for="name">Employee Name</label>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block mb-4">Save Employee</button>
+                            <a href="/dashboard" class="btn btn-outline-secondary btn-block mb-4">Cancel</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

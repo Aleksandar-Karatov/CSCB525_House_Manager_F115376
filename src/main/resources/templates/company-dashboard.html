@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::body}, 'dashboard')}">
+<body>
+    <section>
+        <h2 class="h2 mb-4">Company Dashboard: <span th:text="${companyName}"></span></h2>
+
+        <!-- Tabs navs -->
+        <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link active" id="employees-tab" data-mdb-pill-init href="#employees" role="tab"
+                   aria-controls="employees" aria-selected="true">
+                    <i class="fas fa-users me-2"></i>Employees
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" id="buildings-tab" data-mdb-pill-init href="#buildings" role="tab"
+                   aria-controls="buildings" aria-selected="false">
+                    <i class="fas fa-building me-2"></i>Buildings
+                </a>
+            </li>
+        </ul>
+        <!-- Tabs navs -->
+
+        <!-- Tabs content -->
+        <div class="tab-content" id="myTabContent">
+            <div class="tab-pane fade show active" id="employees" role="tabpanel" aria-labelledby="employees-tab">
+                <!-- Employees Table -->
+                <div th:replace="~{employee-list :: #employee-section}"></div>
+            </div>
+            <div class="tab-pane fade" id="buildings" role="tabpanel" aria-labelledby="buildings-tab">
+                <!-- Buildings Table will go here -->
+                <p>Building management will be shown here.</p>
+            </div>
+        </div>
+        <!-- Tabs content -->
+    </section>
+</body>
+</html>
