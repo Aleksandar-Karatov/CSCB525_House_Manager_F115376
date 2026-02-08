@@ -8,6 +8,7 @@ public interface BuildingDAO {
     Building findById(int id);
     List<Building> findAll();
     List<Building> findByCompanyId(int companyId);
+    long countByEmployeeId(int employeeId);
     void update(Building building);
     void delete(int id);
 }

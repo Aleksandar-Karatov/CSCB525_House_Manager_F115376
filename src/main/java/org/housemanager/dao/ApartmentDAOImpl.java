@@ -4,8 +4,10 @@ import org.housemanager.models.Apartment;
 import org.housemanager.util.JPAUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
+import java.util.Optional;
 
 public class ApartmentDAOImpl implements ApartmentDAO {
 
@@ -22,27 +24,56 @@ public class ApartmentDAOImpl implements ApartmentDAO {
     @Override
     public Apartment findById(int id) {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        Apartment apartment = em.find(Apartment.class, id);
-        em.close();
-        return apartment;
+        try {
+            TypedQuery<Apartment> query = em.createQuery(
+                "SELECT a FROM Apartment a " +
+                "JOIN FETCH a.building b " +
+                "LEFT JOIN FETCH b.employee e " +
+                "LEFT JOIN FETCH e.company " +
+                "WHERE a.id = :id", 
+                Apartment.class);
+            query.setParameter("id", id);
+            return query.getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        } finally {
+            em.close();
+        }
     }
 
     @Override
     public List<Apartment> findAll() {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        List<Apartment> apartments = em.createQuery("SELECT a FROM Apartment a", Apartment.class).getResultList();
-        em.close();
-        return apartments;
+        return em.createQuery("SELECT a FROM Apartment a", Apartment.class).getResultList();
     }
 
     @Override
     public List<Apartment> findByBuildingId(int buildingId) {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        TypedQuery<Apartment> query = em.createQuery("SELECT a FROM Apartment a WHERE a.buildingId = :buildingId", Apartment.class);
+        TypedQuery<Apartment> query = em.createQuery(
+            "SELECT a FROM Apartment a JOIN FETCH a.building WHERE a.building.id = :buildingId", 
+            Apartment.class);
         query.setParameter("buildingId", buildingId);
         List<Apartment> apartments = query.getResultList();
         em.close();
         return apartments;
+    }
+
+    @Override
+    public Optional<Apartment> findByBuildingIdAndNumber(int buildingId, String number) {
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            TypedQuery<Apartment> query = em.createQuery(
+                "SELECT a FROM Apartment a WHERE a.building.id = :buildingId AND a.number = :number", 
+                Apartment.class);
+            query.setParameter("buildingId", buildingId);
+            query.setParameter("number", number);
+            return Optional.of(query.getSingleResult());
+        } catch (NoResultException e) {
+            return Optional.empty();
+        } finally {
+            em.close();
+        }
     }
 
     @Override

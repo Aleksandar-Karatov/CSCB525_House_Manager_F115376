@@ -8,4 +8,11 @@ import lombok.Setter;
 public class CompanyDTO {
     private int id;
     private String name;
+    private double monthlyRevenue;
+
+    public CompanyDTO() {}
+
+    public CompanyDTO(String name) {
+        this.name = name;
+    }
 }

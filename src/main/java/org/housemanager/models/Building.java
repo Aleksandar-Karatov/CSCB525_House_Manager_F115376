@@ -3,6 +3,8 @@ package org.housemanager.models;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "buildings")
@@ -21,19 +23,24 @@ public class Building {
     @Column(name = "total_apartments")
     private int totalApartments;
     
-    private double area;
+    @Column(name = "area")
+    private double builtUpArea;
     
-    @Column(name = "common_area")
-    private double commonArea;
+    @Column(name = "common_parts_area")
+    private double commonPartsArea;
     
-    @Column(name = "employee_id")
-    private int employeeId;
-    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employee_id")
+    private Employee employee;
+
+    @OneToMany(mappedBy = "building", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Apartment> apartments = new ArrayList<>();
+
     @Column(name = "fee_per_sqm")
     private double feePerSqm;
     
-    @Column(name = "fee_per_elevator_user")
-    private double feePerElevatorUser;
+    @Column(name = "fee_per_resident_with_elevator")
+    private double feePerResidentWithElevator;
     
     @Column(name = "fee_per_pet")
     private double feePerPet;

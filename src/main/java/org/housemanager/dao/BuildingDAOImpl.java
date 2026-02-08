@@ -4,6 +4,7 @@ import org.housemanager.models.Building;
 import org.housemanager.util.JPAUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
 
@@ -22,29 +23,50 @@ public class BuildingDAOImpl implements BuildingDAO {
     @Override
     public Building findById(int id) {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        Building building = em.find(Building.class, id);
-        em.close();
-        return building;
+        try {
+            TypedQuery<Building> query = em.createQuery(
+                "SELECT b FROM Building b " +
+                "LEFT JOIN FETCH b.apartments " +
+                "LEFT JOIN FETCH b.employee " +
+                "WHERE b.id = :id", 
+                Building.class);
+            query.setParameter("id", id);
+            return query.getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        } finally {
+            em.close();
+        }
     }
 
     @Override
     public List<Building> findAll() {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        List<Building> buildings = em.createQuery("SELECT b FROM Building b", Building.class).getResultList();
-        em.close();
-        return buildings;
+        return em.createQuery("SELECT b FROM Building b", Building.class).getResultList();
     }
 
     @Override
     public List<Building> findByCompanyId(int companyId) {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
         TypedQuery<Building> query = em.createQuery(
-            "SELECT b FROM Building b JOIN Employee e ON b.employeeId = e.id WHERE e.companyId = :companyId", 
+            "SELECT b FROM Building b LEFT JOIN FETCH b.employee WHERE b.employee.company.id = :companyId",
             Building.class);
         query.setParameter("companyId", companyId);
         List<Building> buildings = query.getResultList();
         em.close();
         return buildings;
+    }
+
+    @Override
+    public long countByEmployeeId(int employeeId) {
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        TypedQuery<Long> query = em.createQuery(
+            "SELECT COUNT(b) FROM Building b WHERE b.employee.id = :employeeId", 
+            Long.class);
+        query.setParameter("employeeId", employeeId);
+        long count = query.getSingleResult();
+        em.close();
+        return count;
     }
 
     @Override

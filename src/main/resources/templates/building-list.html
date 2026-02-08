@@ -16,9 +16,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Address</th>
-                            <th>Floors</th>
-                            <th>Apartments</th>
-                            <th>Employee ID</th>
+                            <th>Assigned Employee</th>
                             <th class="text-end">Actions</th>
                         </tr>
                     </thead>
@@ -26,9 +24,7 @@
                         <tr th:each="building : ${buildings}">
                             <td th:text="${building.id}"></td>
                             <td th:text="${building.address}"></td>
-                            <td th:text="${building.floors}"></td>
-                            <td th:text="${building.totalApartments}"></td>
-                            <td th:text="${building.employeeId}"></td>
+                            <td th:text="${building.employeeName}"></td>
                             <td class="text-end">
                                 <a th:href="@{/apartments(buildingId=${building.id})}" class="btn btn-link btn-sm btn-rounded">
                                     View Apartments

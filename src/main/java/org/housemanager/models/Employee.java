@@ -3,6 +3,8 @@ package org.housemanager.models;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "employees")
@@ -16,24 +18,22 @@ public class Employee {
     @Column(nullable = false)
     private String name;
     
-    @Column(name = "company_id")
-    private int companyId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id", nullable = false)
+    private Company company;
+
+    @OneToMany(mappedBy = "employee", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    private List<Building> buildings = new ArrayList<>();
 
     public Employee() {}
 
-    public Employee(int id, String name, int companyId) {
-        this.id = id;
+    public Employee(String name, Company company) {
         this.name = name;
-        this.companyId = companyId;
-    }
-    
-    public Employee(String name, int companyId) {
-        this.name = name;
-        this.companyId = companyId;
+        this.company = company;
     }
 
     @Override
     public String toString() {
-        return "Employee{id=" + id + ", name='" + name + "', companyId=" + companyId + "}";
+        return "Employee{id=" + id + ", name='" + name + "'}";
     }
 }

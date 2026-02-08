@@ -3,31 +3,33 @@
 <body>
     <section class="mt-5">
         <div class="row d-flex justify-content-center">
-            <div class="col-md-8">
+            <div class="col-md-10">
                 <div class="card rounded-3">
                     <div class="card-body p-5">
-                        <h1 class="display-5 fw-bold">Welcome</h1>
-                        <p class="fs-4">Please select a company to manage or create a new one to begin.</p>
+                        <h1 class="display-5 fw-bold">Company Overview</h1>
+                        <p class="fs-4">Select a company below or view revenue trends.</p>
                         <hr class="my-4">
 
+                        <!-- Chart and Company Selection -->
                         <div class="row">
-                            <div class="col-md-6 mb-4">
+                            <!-- Company Selection -->
+                            <div class="col-md-4">
                                 <h5>Select a Company</h5>
-                                <form action="/select-company" method="post">
-                                    <div class="input-group">
-                                        <select name="companyId" class="form-select">
-                                            <option th:each="company : ${companies}"
-                                                    th:value="${company.id}"
-                                                    th:text="${company.name}">
-                                                Company Name
-                                            </option>
-                                        </select>
-                                        <button class="btn btn-primary" type="submit">Select</button>
+                                <form action="/select-company" method="post" id="company-select-form">
+                                    <div class="list-group">
+                                        <a th:each="company : ${companies}"
+                                           th:href="@{/select-company(companyId=${company.id})}"
+                                           class="list-group-item list-group-item-action"
+                                           th:data-company-id="${company.id}"
+                                           onclick="event.preventDefault(); selectCompany(this.dataset.companyId);">
+                                            <div class="d-flex w-100 justify-content-between">
+                                                <h5 class="mb-1" th:text="${company.name}"></h5>
+                                                <small th:text="${#numbers.formatDecimal(company.monthlyRevenue, 1, 2)} + ' EUR'"></small>
+                                            </div>
+                                        </a>
                                     </div>
                                 </form>
-                            </div>
-                            <div class="col-md-6">
-                                <h5>Create New Company</h5>
+                                <h5 class="mt-4">Create New Company</h5>
                                 <form action="/create-company" method="post">
                                     <div class="input-group">
                                         <input type="text" name="companyName" class="form-control" placeholder="New company name..." required>
@@ -35,11 +37,90 @@
                                     </div>
                                 </form>
                             </div>
+
+                            <!-- Revenue Chart -->
+                            <div class="col-md-8">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 id="chart-title">Revenue (Last 12 Months)</h5>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-primary btn-sm" onclick="updateChart(1)">1M</button>
+                                        <button type="button" class="btn btn-primary btn-sm" onclick="updateChart(3)">3M</button>
+                                        <button type="button" class="btn btn-primary btn-sm active" onclick="updateChart(12)">12M</button>
+                                    </div>
+                                </div>
+                                <canvas id="revenueChart"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const initialRevenueData = JSON.parse(/*[[${initialChartData}]]*/ '[]');
+        let revenueChart;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: initialRevenueData.map(d => d.month),
+                    datasets: [{
+                        label: 'Total Revenue (EUR)',
+                        data: initialRevenueData.map(d => d.total),
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const companyId = initialRevenueData[elements[0].index].companyId; // Assuming companyId is in data
+                            if(companyId) {
+                                selectCompany(companyId);
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        function selectCompany(companyId) {
+            const form = document.getElementById('company-select-form');
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'companyId';
+            input.value = companyId;
+            form.appendChild(input);
+            form.submit();
+        }
+
+        async function updateChart(months) {
+            const companyId = /*[[${selectedCompanyId}]]*/ null; // This will be null on the main page
+            const url = companyId ? `/api/revenue?companyId=${companyId}&months=${months}` : `/api/revenue?months=${months}`;
+
+            try {
+                const response = await fetch(url);
+                const newData = await response.json();
+
+                revenueChart.data.labels = newData.map(d => d.month);
+                revenueChart.data.datasets[0].data = newData.map(d => d.total);
+                revenueChart.update();
+                document.getElementById('chart-title').innerText = `Revenue (Last ${months} Months)`;
+            } catch (error) {
+                console.error('Error fetching chart data:', error);
+            }
+        }
+        /*]]>*/
+    </script>
 </body>
 </html>

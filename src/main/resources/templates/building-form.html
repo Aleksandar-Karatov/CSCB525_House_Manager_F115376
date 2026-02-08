@@ -33,7 +33,32 @@
                                 </div>
                             </div>
 
-                            <!-- Note: Employee assignment is handled automatically in the service -->
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-outline" data-mdb-input-init>
+                                        <input type="number" step="0.01" id="builtUpArea" name="builtUpArea" class="form-control" th:value="${building.builtUpArea}" required />
+                                        <label class="form-label" for="builtUpArea">Built-up Area (sqm)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-outline" data-mdb-input-init>
+                                        <input type="number" step="0.01" id="commonPartsArea" name="commonPartsArea" class="form-control" th:value="${building.commonPartsArea}" required />
+                                        <label class="form-label" for="commonPartsArea">Common Parts Area (sqm)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label" for="employeeId">Assign Employee</label>
+                                <select id="employeeId" name="employeeId" class="form-select">
+                                    <option value="0" th:selected="${building.employeeId == 0}">Auto-assign</option>
+                                    <option th:each="emp : ${employees}"
+                                            th:value="${emp.id}"
+                                            th:text="${emp.name}"
+                                            th:selected="${emp.id == building.employeeId}">
+                                    </option>
+                                </select>
+                            </div>
 
                             <hr class="my-4" />
                             <h5>Fee Structure</h5>
@@ -47,8 +72,8 @@
                                 </div>
                                 <div class="col-md-4 mb-4">
                                     <div class="form-outline" data-mdb-input-init>
-                                        <input type="number" step="0.01" id="feePerElevatorUser" name="feePerElevatorUser" class="form-control" th:value="${building.feePerElevatorUser}" required />
-                                        <label class="form-label" for="feePerElevatorUser">Elevator Fee</label>
+                                        <input type="number" step="0.01" id="feePerResidentWithElevator" name="feePerResidentWithElevator" class="form-control" th:value="${building.feePerResidentWithElevator}" required />
+                                        <label class="form-label" for="feePerResidentWithElevator">Elevator Fee</label>
                                     </div>
                                 </div>
                                 <div class="col-md-4 mb-4">
@@ -58,7 +83,6 @@
                                     </div>
                                 </div>
                             </div>
-
 
                             <button type="submit" class="btn btn-primary btn-block mb-4">Save Building</button>
                             <a href="/dashboard" class="btn btn-outline-secondary btn-block mb-4">Cancel</a>

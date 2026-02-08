@@ -9,4 +9,7 @@ public class EmployeeDTO {
     private int id;
     private String name;
     private int companyId;
+    private String companyName;
+    private long buildingCount;
+    private double monthlyRevenue;
 }

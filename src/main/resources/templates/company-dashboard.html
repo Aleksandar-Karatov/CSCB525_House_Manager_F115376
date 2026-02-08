@@ -2,7 +2,11 @@
 <html th:replace="~{layout :: layout(~{::body}, 'dashboard')}">
 <body>
     <section>
-        <h2 class="h2 mb-4">Company Dashboard: <span th:text="${companyName}"></span></h2>
+        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}">
+            Error message will be shown here
+        </div>
+
+        <h2 class="h2 mb-4">Company Dashboard: <span th:text="${session.companyName}"></span></h2>
 
         <!-- Tabs navs -->
         <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
@@ -24,12 +28,10 @@
         <!-- Tabs content -->
         <div class="tab-content" id="myTabContent">
             <div class="tab-pane fade show active" id="employees" role="tabpanel" aria-labelledby="employees-tab">
-                <!-- Employees Table -->
                 <div th:replace="~{employee-list :: #employee-section}"></div>
             </div>
             <div class="tab-pane fade" id="buildings" role="tabpanel" aria-labelledby="buildings-tab">
-                <!-- Buildings Table will go here -->
-                <p>Building management will be shown here.</p>
+                <div th:replace="~{building-list :: #building-section}"></div>
             </div>
         </div>
         <!-- Tabs content -->

@@ -4,6 +4,7 @@ import org.housemanager.models.Employee;
 import org.housemanager.util.JPAUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
 
@@ -22,15 +23,23 @@ public class EmployeeDAOImpl implements EmployeeDAO {
     @Override
     public Employee findById(int id) {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        Employee employee = em.find(Employee.class, id);
-        em.close();
-        return employee;
+        try {
+            TypedQuery<Employee> query = em.createQuery(
+                "SELECT e FROM Employee e LEFT JOIN FETCH e.buildings WHERE e.id = :id", 
+                Employee.class);
+            query.setParameter("id", id);
+            return query.getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        } finally {
+            em.close();
+        }
     }
 
     @Override
     public List<Employee> findAll() {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        List<Employee> employees = em.createQuery("SELECT e FROM Employee e", Employee.class).getResultList();
+        List<Employee> employees = em.createQuery("SELECT e FROM Employee e JOIN FETCH e.company", Employee.class).getResultList();
         em.close();
         return employees;
     }
@@ -38,7 +47,10 @@ public class EmployeeDAOImpl implements EmployeeDAO {
     @Override
     public List<Employee> findByCompanyId(int companyId) {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
-        TypedQuery<Employee> query = em.createQuery("SELECT e FROM Employee e WHERE e.companyId = :companyId", Employee.class);
+        TypedQuery<Employee> query = em.createQuery(
+            "SELECT e FROM Employee e JOIN FETCH e.company WHERE e.company.id = :companyId", 
+            Employee.class
+        );
         query.setParameter("companyId", companyId);
         List<Employee> employees = query.getResultList();
         em.close();

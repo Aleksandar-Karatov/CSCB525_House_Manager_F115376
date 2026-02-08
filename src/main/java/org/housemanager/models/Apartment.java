@@ -3,6 +3,7 @@ package org.housemanager.models;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "apartments")
@@ -13,16 +14,26 @@ public class Apartment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     
-    @Column(name = "building_id")
-    private int buildingId;
+    @Column(name = "number", nullable = false)
+    private String number;
     
-    private int number;
     private double area;
-    private int floor;
     
-    @Column(name = "owner_name")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "building_id", nullable = false)
+    private Building building;
+
+    @Column(name = "owner_name", nullable = false)
     private String ownerName;
+
+    @Column(name = "number_of_residents")
+    private int numberOfResidents;
+
+    @Column(name = "elevator_users_count")
+    private int elevatorUsersCount;
     
-    @Column(name = "has_pet")
     private boolean hasPet;
+
+    @Column(name = "last_payment_date")
+    private LocalDate lastPaymentDate;
 }

@@ -10,7 +10,6 @@
         <class>org.housemanager.models.Employee</class>
         <class>org.housemanager.models.Building</class>
         <class>org.housemanager.models.Apartment</class>
-        <class>org.housemanager.models.Resident</class>
         <class>org.housemanager.models.Payment</class>
 
         <properties>
