@@ -18,6 +18,7 @@ public class WebServer {
         this.app = Javalin.create(config -> {
             config.fileRenderer(new JavalinThymeleaf(ThymeleafConfig.createTemplateEngine()));
             config.http.defaultContentType = "text/html";
+            config.staticFiles.add("/static");
         });
 
         defineRoutes();
@@ -152,7 +153,7 @@ public class WebServer {
 
         app.before("/apartments*", ctx -> {
             String buildingIdParam = ctx.queryParam("buildingId");
-            if (buildingIdParam != null) {
+            if (buildingIdParam != null && !buildingIdParam.isEmpty()) {
                 ctx.sessionAttribute("buildingId", Integer.parseInt(buildingIdParam));
             }
             if (ctx.sessionAttribute("buildingId") == null) {
@@ -173,15 +174,13 @@ public class WebServer {
         });
         app.get("/apartments/new", ctx -> {
             ctx.render("apartment-form.html", Map.of(
-                "apartment", new ApartmentDTO(),
-                "buildingId", ctx.sessionAttribute("buildingId")
+                "apartment", new ApartmentDTO()
             ));
         });
         app.get("/apartments/edit/{id}", ctx -> {
             ApartmentDTO apartment = apartmentService.findById(Integer.parseInt(ctx.pathParam("id")));
             ctx.render("apartment-form.html", Map.of(
-                "apartment", apartment,
-                "buildingId", ctx.sessionAttribute("buildingId")
+                "apartment", apartment
             ));
         });
         app.post("/apartments", ctx -> {
@@ -203,11 +202,10 @@ public class WebServer {
                 }
                 ctx.redirect("/apartments");
             } catch (IllegalArgumentException | IllegalStateException e) {
-                ctx.render("apartment-form.html", Map.of(
-                    "apartment", dto,
-                    "buildingId", dto.getBuildingId(),
-                    "error", e.getMessage()
-                ));
+                Map<String, Object> model = new HashMap<>();
+                model.put("apartment", dto);
+                model.put("error", e.getMessage());
+                ctx.render("apartment-form.html", model);
             }
         });
         app.get("/apartments/delete/{id}", ctx -> {

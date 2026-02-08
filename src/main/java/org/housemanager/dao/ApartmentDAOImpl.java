@@ -28,6 +28,7 @@ public class ApartmentDAOImpl implements ApartmentDAO {
             TypedQuery<Apartment> query = em.createQuery(
                 "SELECT a FROM Apartment a " +
                 "JOIN FETCH a.building b " +
+                "LEFT JOIN FETCH b.apartments " +
                 "LEFT JOIN FETCH b.employee e " +
                 "LEFT JOIN FETCH e.company " +
                 "WHERE a.id = :id", 
