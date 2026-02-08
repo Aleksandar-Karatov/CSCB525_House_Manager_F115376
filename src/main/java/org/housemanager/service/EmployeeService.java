@@ -1,29 +1,32 @@
 package org.housemanager.service;
 
-import org.housemanager.dao.EmployeeDAO;
-import org.housemanager.dao.EmployeeDAOImpl;
+import org.housemanager.dao.*;
 import org.housemanager.dto.EmployeeDTO;
+import org.housemanager.models.Building;
+import org.housemanager.models.Company;
 import org.housemanager.models.Employee;
 
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class EmployeeService {
     private final EmployeeDAO employeeDAO = new EmployeeDAOImpl();
-
-    public List<EmployeeDTO> findAll() {
-        return employeeDAO.findAll().stream().map(this::toDTO).collect(Collectors.toList());
-    }
+    private final CompanyDAO companyDAO = new CompanyDAOImpl();
+    private final BuildingDAO buildingDAO = new BuildingDAOImpl();
+    private final PaymentDAO paymentDAO = new PaymentDAOImpl();
 
     public List<EmployeeDTO> findByCompanyId(int companyId) {
         return employeeDAO.findByCompanyId(companyId).stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     public void save(EmployeeDTO dto) {
-        if (dto.getName() == null || dto.getName().trim().isEmpty()) {
-            throw new IllegalArgumentException("Employee name cannot be empty.");
+        Company company = companyDAO.findById(dto.getCompanyId());
+        if (company == null) {
+            throw new IllegalArgumentException("Company not found");
         }
-        Employee employee = toEntity(dto);
+        Employee employee = new Employee(dto.getName(), company);
         employeeDAO.save(employee);
     }
     
@@ -33,14 +36,33 @@ public class EmployeeService {
     }
 
     public void update(EmployeeDTO dto) {
-        if (dto.getName() == null || dto.getName().trim().isEmpty()) {
-            throw new IllegalArgumentException("Employee name cannot be empty.");
+        Employee employee = employeeDAO.findById(dto.getId());
+        if (employee != null) {
+            employee.setName(dto.getName());
+            employeeDAO.update(employee);
         }
-        Employee employee = toEntity(dto);
-        employeeDAO.update(employee);
     }
 
     public void delete(int id) {
+        Employee employeeToDelete = employeeDAO.findById(id);
+        if (employeeToDelete == null) return;
+
+        List<Building> buildingsToReassign = employeeDAO.findById(id).getBuildings();
+        if (!buildingsToReassign.isEmpty()) {
+            List<Employee> otherEmployees = employeeDAO.findByCompanyId(employeeToDelete.getCompany().getId());
+            otherEmployees.remove(employeeToDelete);
+
+            if (!otherEmployees.isEmpty()) {
+                Employee employeeWithFewestBuildings = otherEmployees.stream()
+                    .min(Comparator.comparingLong(e -> buildingDAO.countByEmployeeId(e.getId())))
+                    .orElse(otherEmployees.get(0));
+                
+                for (Building building : buildingsToReassign) {
+                    building.setEmployee(employeeWithFewestBuildings);
+                    buildingDAO.update(building);
+                }
+            }
+        }
         employeeDAO.delete(id);
     }
 
@@ -48,15 +70,16 @@ public class EmployeeService {
         EmployeeDTO dto = new EmployeeDTO();
         dto.setId(employee.getId());
         dto.setName(employee.getName());
-        dto.setCompanyId(employee.getCompanyId());
-        return dto;
-    }
-
-    private Employee toEntity(EmployeeDTO dto) {
-        Employee employee = new Employee(dto.getName(), dto.getCompanyId());
-        if (dto.getId() != 0) {
-            employee.setId(dto.getId());
+        if (employee.getCompany() != null) {
+            dto.setCompanyId(employee.getCompany().getId());
+            dto.setCompanyName(employee.getCompany().getName());
         }
-        return employee;
+        dto.setBuildingCount(buildingDAO.countByEmployeeId(employee.getId()));
+        
+        LocalDate today = LocalDate.now();
+        LocalDate startOfMonth = today.withDayOfMonth(1);
+        dto.setMonthlyRevenue(paymentDAO.sumByEmployeeForPeriod(employee.getId(), startOfMonth, today));
+
+        return dto;
     }
 }

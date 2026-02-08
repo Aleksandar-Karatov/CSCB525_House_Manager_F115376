@@ -16,6 +16,8 @@
                         <tr>
                             <th>ID</th>
                             <th>Name</th>
+                            <th>Assigned Buildings</th>
+                            <th>Monthly Revenue</th>
                             <th class="text-end">Actions</th>
                         </tr>
                     </thead>
@@ -23,6 +25,8 @@
                         <tr th:each="employee : ${employees}">
                             <td th:text="${employee.id}"></td>
                             <td th:text="${employee.name}"></td>
+                            <td th:text="${employee.buildingCount}"></td>
+                            <td th:text="${#numbers.formatDecimal(employee.monthlyRevenue, 1, 2)} + ' EUR'"></td>
                             <td class="text-end">
                                 <a th:href="@{/employees/edit/{id}(id=${employee.id})}" class="btn btn-link btn-sm btn-rounded">
                                     Edit

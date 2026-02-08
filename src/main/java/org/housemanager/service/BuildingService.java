@@ -1,5 +1,6 @@
 package org.housemanager.service;
 
+import jakarta.persistence.PersistenceException;
 import org.housemanager.dao.BuildingDAO;
 import org.housemanager.dao.BuildingDAOImpl;
 import org.housemanager.dao.EmployeeDAO;
@@ -21,19 +22,23 @@ public class BuildingService {
     }
 
     public void save(BuildingDTO dto, int companyId) {
-        // Find the employee in the given company with the fewest buildings
-        List<Employee> employees = employeeDAO.findByCompanyId(companyId);
-        if (employees.isEmpty()) {
-            throw new IllegalStateException("Cannot add building. No employees in company " + companyId);
+        Employee employee;
+        if (dto.getEmployeeId() != 0) {
+            employee = employeeDAO.findById(dto.getEmployeeId());
+        } else {
+            List<Employee> employees = employeeDAO.findByCompanyId(companyId);
+            if (employees.isEmpty()) {
+                throw new IllegalStateException("Cannot add building. No employees in company " + companyId);
+            }
+            employee = employees.stream()
+                .min(Comparator.comparingLong(e -> buildingDAO.countByEmployeeId(e.getId())))
+                .orElseThrow();
         }
 
-        Employee employeeWithFewestBuildings = employees.stream()
-            .min(Comparator.comparingInt(e -> buildingDAO.findByCompanyId(e.getCompanyId()).size()))
-            .orElseThrow();
-
-        dto.setEmployeeId(employeeWithFewestBuildings.getId());
-
-        Building building = toEntity(dto);
+        Building building = new Building();
+        updateEntityFromDTO(building, dto);
+        building.setEmployee(employee);
+        
         buildingDAO.save(building);
     }
     
@@ -43,12 +48,23 @@ public class BuildingService {
     }
 
     public void update(BuildingDTO dto) {
-        Building building = toEntity(dto);
-        buildingDAO.update(building);
+        Building building = buildingDAO.findById(dto.getId());
+        if (building != null) {
+            updateEntityFromDTO(building, dto);
+            if (dto.getEmployeeId() != 0 && dto.getEmployeeId() != building.getEmployee().getId()) {
+                Employee employee = employeeDAO.findById(dto.getEmployeeId());
+                building.setEmployee(employee);
+            }
+            buildingDAO.update(building);
+        }
     }
 
     public void delete(int id) {
-        buildingDAO.delete(id);
+        try {
+            buildingDAO.delete(id);
+        } catch (PersistenceException e) {
+            throw new IllegalStateException("Cannot delete building: It still has apartments with recorded payments.", e);
+        }
     }
 
     private BuildingDTO toDTO(Building building) {
@@ -57,27 +73,26 @@ public class BuildingService {
         dto.setAddress(building.getAddress());
         dto.setFloors(building.getFloors());
         dto.setTotalApartments(building.getTotalApartments());
-        dto.setArea(building.getArea());
-        dto.setCommonArea(building.getCommonArea());
-        dto.setEmployeeId(building.getEmployeeId());
+        dto.setBuiltUpArea(building.getBuiltUpArea());
+        dto.setCommonPartsArea(building.getCommonPartsArea());
+        if (building.getEmployee() != null) {
+            dto.setEmployeeId(building.getEmployee().getId());
+            dto.setEmployeeName(building.getEmployee().getName());
+        }
         dto.setFeePerSqm(building.getFeePerSqm());
-        dto.setFeePerElevatorUser(building.getFeePerElevatorUser());
+        dto.setFeePerResidentWithElevator(building.getFeePerResidentWithElevator());
         dto.setFeePerPet(building.getFeePerPet());
         return dto;
     }
 
-    private Building toEntity(BuildingDTO dto) {
-        Building building = new Building();
-        building.setId(dto.getId());
+    private void updateEntityFromDTO(Building building, BuildingDTO dto) {
         building.setAddress(dto.getAddress());
         building.setFloors(dto.getFloors());
         building.setTotalApartments(dto.getTotalApartments());
-        building.setArea(dto.getArea());
-        building.setCommonArea(dto.getCommonArea());
-        building.setEmployeeId(dto.getEmployeeId());
+        building.setBuiltUpArea(dto.getBuiltUpArea());
+        building.setCommonPartsArea(dto.getCommonPartsArea());
         building.setFeePerSqm(dto.getFeePerSqm());
-        building.setFeePerElevatorUser(dto.getFeePerElevatorUser());
+        building.setFeePerResidentWithElevator(dto.getFeePerResidentWithElevator());
         building.setFeePerPet(dto.getFeePerPet());
-        return building;
     }
 }

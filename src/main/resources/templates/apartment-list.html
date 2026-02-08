@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout(~{::body}, 'apartments')}">
+<body>
+    <section>
+        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}">
+            Error message will be shown here
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h2">Apartments for <span th:text="${buildingAddress}"></span></h2>
+            <a th:href="@{/apartments/new}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add New Apartment
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <table class="table align-middle mb-0 bg-white">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Owner</th>
+                            <th>Area</th>
+                            <th>Monthly Fee</th>
+                            <th>Last Payment</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="apt : ${apartments}" th:with="isLocked=${apt.lastPaymentDate != null && apt.lastPaymentDate.isAfter(#temporals.createNow().toLocalDate().minusDays(30))}">
+                            <td th:text="${apt.number}"></td>
+                            <td th:text="${apt.ownerName}"></td>
+                            <td th:text="${apt.area} + ' sqm'"></td>
+                            <td th:text="${#numbers.formatDecimal(apt.calculatedFee, 1, 2)} + ' EUR'"></td>
+                            <td th:text="${apt.lastPaymentDate != null ? #temporals.format(apt.lastPaymentDate, 'yyyy-MM-dd') : 'N/A'}"></td>
+                            <td class="text-end">
+                                <form action="/payments/make" method="post" style="display: inline;">
+                                    <input type="hidden" name="apartmentId" th:value="${apt.id}" />
+                                    <button type="submit" class="btn btn-sm"
+                                            th:classappend="${isLocked} ? 'btn-secondary' : 'btn-success'"
+                                            th:disabled="${isLocked}">
+                                        Pay Bill
+                                    </button>
+                                </form>
+                                <a th:href="@{/apartments/edit/{id}(id=${apt.id})}" class="btn btn-link btn-sm btn-rounded">
+                                    Edit
+                                </a>
+                                <a th:href="@{/apartments/delete/{id}(id=${apt.id})}" class="btn btn-link btn-sm btn-rounded text-danger"
+                                   onclick="return confirm('Are you sure?');">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <a href="/dashboard" class="btn btn-secondary mt-3">Back to Dashboard</a>
+    </section>
+</body>
+</html>

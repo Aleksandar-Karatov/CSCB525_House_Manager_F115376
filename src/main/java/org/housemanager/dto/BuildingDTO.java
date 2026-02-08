@@ -10,10 +10,11 @@ public class BuildingDTO {
     private String address;
     private int floors;
     private int totalApartments;
-    private double area;
-    private double commonArea;
+    private double builtUpArea;
+    private double commonPartsArea;
     private int employeeId;
+    private String employeeName;
     private double feePerSqm;
-    private double feePerElevatorUser;
+    private double feePerResidentWithElevator;
     private double feePerPet;
 }
